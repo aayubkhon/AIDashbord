@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AIdashbord
 
-## Getting Started
+Next.js asosidagi zamonaviy AI boshqaruv paneli: **Google Gemini** orqali chat va
+**RAG** (Retrieval-Augmented Generation) yordamida o'z hujjatlaringiz asosida javob.
 
-First, run the development server:
+Frontend va backend bitta Next.js (App Router) loyihasida. Embeddinglar
+**Postgres + pgvector** da saqlanadi.
+
+## Texnologiyalar
+
+- **Next.js 16** (App Router) — frontend + backend (route handlers)
+- **Vercel AI SDK** + `@ai-sdk/google` — Gemini chat (streaming) va embedding
+- **Postgres + pgvector** — vektor bazasi
+- **Drizzle ORM** — sxema va migratsiyalar
+- **SCSS modullari** — barcha stillar
+
+## Talablar
+
+- Node.js 20.9+
+- Docker (lokal Postgres uchun) yoki tayyor Postgres + pgvector
+- Google AI Studio API kaliti: https://aistudio.google.com/apikey
+
+## O'rnatish
 
 ```bash
+# 1. Bog'liqliklar
+npm install
+
+# 2. Muhit o'zgaruvchilari
+cp .env.example .env.local
+# .env.local ichida GEMINI_API_KEY ni to'ldiring
+
+# 3. Postgres + pgvector ni ko'tarish
+docker compose up -d
+
+# 4. Migratsiya (jadvallar + pgvector)
+npm run db:migrate
+
+# 5. (ixtiyoriy) data/ papkadagi hujjatlarni ingest qilish
+npm run ingest
+
+# 6. Ishga tushirish
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+So'ng brauzerda http://localhost:3000 ni oching.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Foydalanish
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Hujjatlar** sahifasi — PDF / TXT / MD yuklang. Fayl bo'laklarga ajratiladi,
+  embed qilinadi va bazaga yoziladi.
+- **Chat** sahifasi — savol bering. Tizim savolga mos bo'laklarni topib, Gemini'ga
+  kontekst sifatida beradi; javob ostida ishlatilgan manbalar ko'rsatiladi.
 
-## Learn More
+## Skriptlar
 
-To learn more about Next.js, take a look at the following resources:
+| Buyruq | Vazifa |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run db:generate` | Sxemadan migratsiya yaratish |
+| `npm run db:migrate` | Migratsiyani qo'llash |
+| `npm run ingest` | `data/` papkani ingest qilish |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Eslatmalar
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Embedding o'lchami **1536** (pgvector HNSW indeksi 2000 dan katta o'lchamni
+  qo'llamaydi). O'zgartirilsa, qayta ingest qilish kerak.
+- Loyiha qoidalari `AGENTS.md` da.

@@ -2,7 +2,26 @@
   "permissions": {
     "allow": [
       "Bash(npm --version)",
-      "Bash(npx --yes create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --no-turbopack --yes)"
+      "Bash(npx --yes create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --no-turbopack --yes)",
+      "Bash(npm run *)",
+      "Bash(npm i *)",
+      "WebFetch(domain:ai-sdk.dev)",
+      "WebFetch(domain:www.npmjs.com)",
+      "Bash(grep -rA12 \"type GoogleEmbeddingModelOptions =\" node_modules/@ai-sdk/google/dist/index.d.ts)",
+      "Bash(grep -rB2 -A10 \"googleEmbeddingModelOptions = \" node_modules/@ai-sdk/google/dist/index.d.ts)",
+      "Bash(git mv *)",
+      "Bash(mkdir -p server types rag components sections)",
+      "Bash(mv env.ts server/env.ts)",
+      "Bash(mv google.ts server/gemini.ts)",
+      "Bash(docker info *)",
+      "Bash(git -C /Users/bigboss/Desktop/projects/dashbord remote -v)",
+      "Bash(git -C /Users/bigboss/Desktop/projects/dashbord status --short)",
+      "Bash(git config *)",
+      "Bash(echo \"user.name: $\\(git config user.name\\)\")",
+      "Bash(echo \"user.email: $\\(git config user.email\\)\")",
+      "Bash(gh auth *)",
+      "Bash(git remote *)",
+      "Bash(git add *)"
     ]
   }
 }

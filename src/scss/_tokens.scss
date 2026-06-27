@@ -1,0 +1,33 @@
+// Dizayn tokenlari — barcha modullar shu CSS o'zgaruvchilaridan foydalanadi.
+// Bitta joyda turgani uchun mavzuni (theme) keyin oson o'zgartirish mumkin.
+
+:root {
+  // Fon va sirtlar (qorong'i mavzu)
+  --bg: #0b0f14;
+  --surface: #11161d;
+  --surface-2: #161d26;
+  --border: #1f2630;
+
+  // Matn
+  --text: #e6edf3;
+  --text-muted: #8b98a5;
+
+  // Urg'u (Gemini ohangidagi binafsha-ko'k)
+  --accent: #7c6cff;
+  --accent-2: #4f8cff;
+  --accent-soft: rgba(124, 108, 255, 0.14);
+
+  // Holatlar
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --success: #22c55e;
+
+  // O'lchamlar
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+
+  // Soya
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
