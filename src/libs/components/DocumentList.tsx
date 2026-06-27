@@ -3,6 +3,8 @@
 import { FileText, Trash2, Loader2 } from "lucide-react";
 import { IngestSource } from "@/libs/types/rag.types";
 import type { DocumentDto } from "@/libs/types/document.types";
+import { LOCALE_META } from "@/libs/types/i18n.types";
+import { useI18n } from "@/libs/i18n/I18nProvider";
 import styles from "@/scss/documents.module.scss";
 
 interface DocumentListProps {
@@ -11,27 +13,28 @@ interface DocumentListProps {
   onDelete: (id: number) => void;
 }
 
-const SOURCE_LABEL: Record<IngestSource, string> = {
-  [IngestSource.Seed]: "Boshlang'ich",
-  [IngestSource.Upload]: "Yuklangan",
-};
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("uz-UZ", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export function DocumentList({ documents, deletingId, onDelete }: DocumentListProps) {
+  const { t, locale } = useI18n();
+
+  const sourceLabel: Record<IngestSource, string> = {
+    [IngestSource.Seed]: t.documents.sourceSeed,
+    [IngestSource.Upload]: t.documents.sourceUpload,
+  };
+
+  const formatDate = (iso: string): string =>
+    new Date(iso).toLocaleDateString(LOCALE_META[locale].bcp47, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
   if (documents.length === 0) {
-    return <p className={styles.muted}>Hozircha hujjat yo'q. Birinchisini yuklang.</p>;
+    return <p className={styles.muted}>{t.documents.empty}</p>;
   }
 
   return (
     <div className={styles.list}>
-      <span className={styles.sectionTitle}>Hujjatlar ({documents.length})</span>
+      <span className={styles.sectionTitle}>{t.documents.listTitle(documents.length)}</span>
 
       {documents.map((doc) => {
         const isDeleting = deletingId === doc.id;
@@ -44,8 +47,8 @@ export function DocumentList({ documents, deletingId, onDelete }: DocumentListPr
             <div className={styles.itemBody}>
               <div className={styles.itemTitle}>{doc.title}</div>
               <div className={styles.itemMeta}>
-                <span className={styles.badge}>{SOURCE_LABEL[doc.source]}</span>
-                <span>{doc.chunkCount} ta bo'lak</span>
+                <span className={styles.badge}>{sourceLabel[doc.source]}</span>
+                <span>{t.documents.chunks(doc.chunkCount)}</span>
                 <span>·</span>
                 <span>{formatDate(doc.createdAt)}</span>
               </div>
@@ -55,7 +58,7 @@ export function DocumentList({ documents, deletingId, onDelete }: DocumentListPr
               className={styles.delete}
               onClick={() => onDelete(doc.id)}
               disabled={isDeleting}
-              aria-label="O'chirish"
+              aria-label={t.documents.delete}
             >
               {isDeleting ? (
                 <Loader2 size={16} className={styles.spin} />

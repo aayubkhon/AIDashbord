@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, MessageSquare, FileText, Sparkles } from "lucide-react";
+import { useI18n } from "@/libs/i18n/I18nProvider";
 import styles from "@/scss/sidebar.module.scss";
-
-// Navigatsiya elementlari bitta joyda — yangi sahifa qo'shish oson.
-const NAV_ITEMS = [
-  { href: "/", label: "Bosh sahifa", icon: LayoutDashboard },
-  { href: "/chat", label: "Chat", icon: MessageSquare },
-  { href: "/documents", label: "Hujjatlar", icon: FileText },
-] as const;
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { t } = useI18n();
+
+  // Navigatsiya elementlari bitta joyda — yangi sahifa qo'shish oson.
+  const navItems = [
+    { href: "/", label: t.nav.home, icon: LayoutDashboard },
+    { href: "/chat", label: t.nav.chat, icon: MessageSquare },
+    { href: "/documents", label: t.nav.documents, icon: FileText },
+  ];
 
   return (
     <aside className={styles.sidebar}>
@@ -25,7 +27,7 @@ export function Sidebar() {
       </div>
 
       <nav className={styles.nav}>
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon: Icon }) => {
           // "/" faqat aniq mos kelganda, qolganlari prefiks bo'yicha faollashadi
           const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
@@ -41,7 +43,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className={styles.footer}>Gemini bilan ishlaydi</div>
+      <div className={styles.footer}>{t.sidebar.poweredBy}</div>
     </aside>
   );
 }

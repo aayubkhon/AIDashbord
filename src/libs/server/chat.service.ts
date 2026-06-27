@@ -1,15 +1,25 @@
 import type { UIMessage } from "ai";
 import type { RetrievedChunk } from "@/libs/types/rag.types";
 import type { ChatSource } from "@/libs/types/chat.types";
+import { DEFAULT_LOCALE, Locale } from "@/libs/types/i18n.types";
+
+// Javob qaysi tilda yozilishini locale belgilaydi.
+const LANGUAGE_NAME: Record<Locale, string> = {
+  [Locale.Uz]: "o'zbek",
+  [Locale.En]: "English",
+  [Locale.Ko]: "Korean (한국어)",
+};
 
 // Modelni javobni faqat kontekstdan olishga undaydigan ko'rsatma.
-const BASE_RULES = [
-  "Sen AIdashbord ilovasining yordamchisisan.",
-  "Javobni FAQAT quyida berilgan kontekst asosida ber.",
-  "Agar javob kontekstda bo'lmasa, to'qib chiqarma — ochiq ayt: \"Berilgan hujjatlarda bu haqida ma'lumot topilmadi.\"",
-  "Foydalanuvchi qaysi tilda yozsa, o'sha tilda javob ber.",
-  "Qisqa va aniq yoz.",
-].join(" ");
+function baseRules(locale: Locale): string {
+  return [
+    "Sen AIdashbord ilovasining yordamchisisan.",
+    "Javobni FAQAT quyida berilgan kontekst asosida ber.",
+    "Agar javob kontekstda bo'lmasa, to'qib chiqarma — shu ma'noda ochiq ayt: \"ma'lumot topilmadi\".",
+    `Javobni ${LANGUAGE_NAME[locale]} tilida yoz.`,
+    "Qisqa va aniq yoz.",
+  ].join(" ");
+}
 
 /** Oxirgi foydalanuvchi xabaridagi matnni ajratib oladi (retrieval so'rovi uchun). */
 export function extractLatestUserText(messages: UIMessage[]): string {
@@ -38,13 +48,18 @@ function dedupeSources(chunks: RetrievedChunk[]): ChatSource[] {
 }
 
 /** Topilgan bo'laklardan system prompt va manbalar ro'yxatini quradi. */
-export function buildContext(chunks: RetrievedChunk[]): {
+export function buildContext(
+  chunks: RetrievedChunk[],
+  locale: Locale = DEFAULT_LOCALE,
+): {
   system: string;
   sources: ChatSource[];
 } {
+  const rules = baseRules(locale);
+
   if (chunks.length === 0) {
     return {
-      system: `${BASE_RULES}\n\nKontekst: (bo'sh — hech qanday mos hujjat topilmadi)`,
+      system: `${rules}\n\nKontekst: (bo'sh — hech qanday mos hujjat topilmadi)`,
       sources: [],
     };
   }
@@ -54,7 +69,7 @@ export function buildContext(chunks: RetrievedChunk[]): {
     .join("\n\n");
 
   return {
-    system: `${BASE_RULES}\n\nKontekst:\n${contextText}`,
+    system: `${rules}\n\nKontekst:\n${contextText}`,
     sources: dedupeSources(chunks),
   };
 }

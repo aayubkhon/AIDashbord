@@ -2,6 +2,7 @@
 
 import { type FormEvent, type KeyboardEvent } from "react";
 import { SendHorizontal } from "lucide-react";
+import { useI18n } from "@/libs/i18n/I18nProvider";
 import styles from "@/scss/chat.module.scss";
 
 interface ChatComposerProps {
@@ -18,6 +19,8 @@ export function ChatComposer({
   onChange,
   onSubmit,
 }: ChatComposerProps) {
+  const { t } = useI18n();
+
   const submit = () => {
     if (!disabled && value.trim()) onSubmit();
   };
@@ -40,7 +43,7 @@ export function ChatComposer({
         className={styles.input}
         rows={1}
         value={value}
-        placeholder="Hujjatlaringiz haqida so'rang..."
+        placeholder={t.chat.placeholder}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />
@@ -48,7 +51,7 @@ export function ChatComposer({
         type="submit"
         className={styles.send}
         disabled={disabled || !value.trim()}
-        aria-label="Yuborish"
+        aria-label={t.chat.send}
       >
         <SendHorizontal size={18} />
       </button>

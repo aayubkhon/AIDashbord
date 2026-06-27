@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Bot } from "lucide-react";
 import { ChatMessageItem } from "@/libs/components/ChatMessageItem";
 import { ChatComposer } from "@/libs/components/ChatComposer";
+import { useI18n } from "@/libs/i18n/I18nProvider";
 import styles from "@/scss/chat.module.scss";
 
 export function ChatSection() {
-  const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
-  });
+  const { t, locale } = useI18n();
+
+  // Javob tanlangan tilda kelishi uchun locale'ni so'rov tanasiga qo'shamiz.
+  const transport = useMemo(
+    () => new DefaultChatTransport({ api: "/api/chat", body: { locale } }),
+    [locale],
+  );
+
+  const { messages, sendMessage, status } = useChat({ transport });
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -32,9 +39,8 @@ export function ChatSection() {
       <div className={styles.messages}>
         {messages.length === 0 && (
           <div className={styles.empty}>
-            <div className={styles.emptyTitle}>Suhbatni boshlang</div>
-            Yuklangan hujjatlaringiz asosida savol bering. Masalan: “Bu loyiha
-            qanday texnologiyalardan foydalanadi?”
+            <div className={styles.emptyTitle}>{t.chat.emptyTitle}</div>
+            {t.chat.emptyText}
           </div>
         )}
 

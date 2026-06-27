@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, type DragEvent, useRef, useState } from "react";
 import { CloudUpload, Loader2 } from "lucide-react";
+import { useI18n } from "@/libs/i18n/I18nProvider";
 import styles from "@/scss/documents.module.scss";
 
 interface UploadDropzoneProps {
@@ -11,6 +12,7 @@ interface UploadDropzoneProps {
 }
 
 export function UploadDropzone({ onUploaded, onError }: UploadDropzoneProps) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setDragging] = useState(false);
   const [isUploading, setUploading] = useState(false);
@@ -25,11 +27,11 @@ export function UploadDropzone({ onUploaded, onError }: UploadDropzoneProps) {
       const res = await fetch("/api/documents", { method: "POST", body: form });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Yuklashda xatolik yuz berdi.");
+        throw new Error(data.error ?? t.documents.errorUpload);
       }
       onUploaded();
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Noma'lum xatolik.");
+      onError(err instanceof Error ? err.message : t.documents.errorUpload);
     } finally {
       setUploading(false);
     }
@@ -63,11 +65,9 @@ export function UploadDropzone({ onUploaded, onError }: UploadDropzoneProps) {
         {isUploading ? <Loader2 size={28} className={styles.spin} /> : <CloudUpload size={28} />}
       </span>
       <span className={styles.dropTitle}>
-        {isUploading ? "Yuklanmoqda va embed qilinmoqda..." : "Hujjat yuklang"}
+        {isUploading ? t.documents.uploading : t.documents.uploadTitle}
       </span>
-      <span className={styles.hint}>
-        Faylni shu yerga tashlang yoki bosing — PDF, TXT, MD
-      </span>
+      <span className={styles.hint}>{t.documents.uploadHint}</span>
 
       <input
         ref={inputRef}
